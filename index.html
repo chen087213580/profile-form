@@ -1,447 +1,142 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>個人介紹與照片收集</title>
-  <style>
-    :root {
-      --bg: #f4f5f7;
-      --card: #ffffff;
-      --text: #1e2328;
-      --muted: #656d76;
-      --primary: #255748;
-      --primary-hover: #1b4136;
-      --primary-soft: #eef5f2;
-      --border: #d0d7de;
-      --danger: #cf222e;
-      --success: #1a7f37;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 28px 16px 56px;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
-      background: var(--card);
-      border-radius: 16px;
-      padding: 32px 26px;
-      box-shadow: 0 6px 24px rgba(16, 24, 40, 0.06);
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
-      color: var(--primary);
-      text-align: center;
-      letter-spacing: 0.02em;
-    }
-    .subtitle {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin: 0 0 26px;
-    }
-    .field { margin-bottom: 22px; }
-    label.field-label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 6px;
-      font-size: 0.96rem;
-    }
-    .req { color: var(--danger); margin-left: 3px; }
-    .hint {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin: 0 0 8px;
-    }
-    input[type="text"], textarea {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 1rem;
-      font-family: inherit;
-      color: var(--text);
-      background: #fff;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    input[type="text"]:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 87, 72, 0.12);
-    }
-    textarea {
-      min-height: 140px;
-      resize: vertical;
-    }
-    .style-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .style-option {
-      position: relative;
-      margin: 0;
-    }
-    .style-option input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .style-option span {
-      display: block;
-      text-align: center;
-      padding: 10px 8px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.94rem;
-      background: #fff;
-      transition: all 0.15s ease;
-      user-select: none;
-    }
-    .style-option:hover span {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .style-option input:checked + span {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      font-weight: 600;
-    }
-    .counter {
-      text-align: right;
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 5px;
-    }
-    .counter.valid { color: var(--success); font-weight: 600; }
-    .counter.invalid { color: var(--danger); }
-    .file-box {
-      border: 1.5px dashed var(--border);
-      border-radius: 12px;
-      padding: 18px 14px;
-      text-align: center;
-      background: #fafbfc;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .file-box:hover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .file-box input[type="file"] { display: none; }
-    .file-box-text {
-      font-size: 0.94rem;
-      color: var(--muted);
-    }
-    .preview-img {
-      max-width: 100%;
-      max-height: 240px;
-      border-radius: 10px;
-      margin-top: 12px;
-      display: none;
-      object-fit: contain;
-    }
-    .audio-name {
-      margin-top: 8px;
-      font-size: 0.88rem;
-      color: var(--primary);
-      font-weight: 600;
-      word-break: break-all;
-    }
-    button[type="submit"] {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 1.05rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      margin-top: 6px;
-    }
-    button[type="submit"]:hover { background: var(--primary-hover); }
-    button[type="submit"]:disabled {
-      background: #9aa5a1;
-      cursor: not-allowed;
-    }
-    .status {
-      margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.94rem;
-      display: none;
-      text-align: center;
-    }
-    .status.error {
-      display: block;
-      background: #ffebe9;
-      color: var(--danger);
-      border: 1px solid #ffcecb;
-    }
-    .status.success {
-      display: block;
-      background: #dafbe1;
-      color: var(--success);
-      border: 1px solid #aceebb;
-    }
-    .hp-field { display: none !important; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>個人介紹與照片收集</h1>
-    <p class="subtitle">請填寫以下資料並上傳照片</p>
+/**
+ * 個人介紹與照片收集 — Google Apps Script 接收端
+ * 照片存到：羽忻 / 個人介紹與照片
+ * 文字資料寫進同資料夾內的試算表「個人介紹資料表」
+ */
+const TARGET_FOLDER_ID = "1Z9xkl6GBtIalA4FOhKx7GeQRRsGBmQQF";
+const SHEET_NAME = "個人介紹資料表";
+const HEADERS = ["送出時間", "姓名", "職稱", "喜歡的風格", "想說的話", "照片檔名", "照片連結", "語音檔名", "語音連結"];
+const MIN_MESSAGE_LENGTH = 200;
+const MAX_MESSAGE_LENGTH = 250;
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 15 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const AUDIO_EXT = {
+  "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a",
+  "audio/m4a": "m4a", "audio/aac": "aac", "audio/wav": "wav", "audio/x-wav": "wav",
+  "audio/wave": "wav", "audio/webm": "webm", "audio/ogg": "ogg", "audio/3gpp": "3gp",
+  "audio/amr": "amr", "audio/flac": "flac", "video/mp4": "m4a", "video/webm": "webm"
+};
 
-    <form id="profileForm" novalidate>
-      <!-- Honeypot 防機器人欄位 -->
-      <div class="hp-field">
-        <input type="text" name="website" id="website" tabindex="-1" autocomplete="off" />
-      </div>
+function doGet() {
+  return json_({ ok: true, message: "個人介紹收集服務運作中" });
+}
 
-      <div class="field">
-        <label class="field-label" for="name">姓名<span class="req">*</span></label>
-        <input type="text" id="name" name="name" maxlength="40" required />
-      </div>
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
 
-      <div class="field">
-        <label class="field-label" for="title">職稱<span class="req">*</span></label>
-        <input type="text" id="title" name="title" maxlength="60" required />
-      </div>
+    // Honeypot：機器人才會填的隱藏欄位
+    if (data.website) return json_({ ok: true });
 
-      <div class="field">
-        <label class="field-label">喜歡的風格<span class="req">*</span></label>
-        <div class="style-grid">
-          <label class="style-option">
-            <input type="radio" name="style" value="古裝・仙俠" required />
-            <span>古裝・仙俠</span>
-          </label>
-          <label class="style-option">
-            <input type="radio" name="style" value="民國復古" />
-            <span>民國復古</span>
-          </label>
-          <label class="style-option">
-            <input type="radio" name="style" value="現代時裝" />
-            <span>現代時裝</span>
-          </label>
-          <label class="style-option">
-            <input type="radio" name="style" value="科技未來" />
-            <span>科技未來</span>
-          </label>
-          <label class="style-option">
-            <input type="radio" name="style" value="西哈街頭" />
-            <span>西哈街頭</span>
-          </label>
-        </div>
-      </div>
+    const name = clean_(data.name, 40);
+    const title = clean_(data.title, 60);
+    const message = String(data.message || "").trim();
 
-      <div class="field">
-        <label class="field-label" for="photo">上傳照片<span class="req">*</span></label>
-        <p class="hint">請上傳<strong>正面生活照或大頭照</strong>（支援 JPG、PNG、WebP）</p>
-        <div class="file-box" onclick="document.getElementById('photo').click()">
-          <div class="file-box-text">點擊選擇或拍攝照片</div>
-          <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" required />
-          <img id="preview" class="preview-img" alt="照片預覽" />
-        </div>
-      </div>
+    if (!name) return json_({ ok: false, error: "請填寫姓名" });
+    if (!title) return json_({ ok: false, error: "請填寫職稱" });
+    if (!message) return json_({ ok: false, error: "請填寫想說的話" });
+    const msgLen = Array.from(message).length;
+    if (msgLen < MIN_MESSAGE_LENGTH || msgLen > MAX_MESSAGE_LENGTH) {
+      return json_({ ok: false, error: "想說的話請寫 200～250 字（目前 " + msgLen + " 字）" });
+    }
+    if (!data.photo || !data.photo.base64) return json_({ ok: false, error: "請上傳照片（正面生活照或大頭照）" });
 
-      <div class="field">
-        <label class="field-label" for="message">想說的話<span class="req">*</span></label>
-        <textarea id="message" name="message" required></textarea>
-        <div id="charCounter" class="counter">0 / 200～250 字</div>
-      </div>
+    const mimeType = String(data.photo.mimeType || "");
+    if (ALLOWED_TYPES.indexOf(mimeType) === -1) {
+      return json_({ ok: false, error: "照片格式需為 JPG、PNG 或 WebP" });
+    }
+    const bytes = Utilities.base64Decode(data.photo.base64);
+    if (bytes.length > MAX_PHOTO_BYTES) return json_({ ok: false, error: "照片檔案太大" });
 
-      <div class="field">
-        <label class="field-label" for="audio">語音錄音檔（選填）</label>
-        <p class="hint">支援 MP3、M4A、WAV 等格式（上限 15 MB）</p>
-        <div class="file-box" onclick="document.getElementById('audio').click()">
-          <div class="file-box-text">點擊選擇語音檔案</div>
-          <input type="file" id="audio" accept="audio/*" />
-          <div id="audioName" class="audio-name"></div>
-        </div>
-      </div>
-
-      <button type="submit" id="submitBtn">送出資料</button>
-      <div id="statusMsg" class="status"></div>
-    </form>
-  </div>
-
-  <script>
-    const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbxifnU6T9u5I9vRsfcZlOs090gqMpxs4X9ijA3UhvzYWFkSETXaptE5wopfwRqth2cbyQ/exec";
-    const MIN_LEN = 200;
-    const MAX_LEN = 250;
-
-    const messageEl = document.getElementById("message");
-    const counterEl = document.getElementById("charCounter");
-    const photoEl = document.getElementById("photo");
-    const previewEl = document.getElementById("preview");
-    const audioEl = document.getElementById("audio");
-    const audioNameEl = document.getElementById("audioName");
-    const formEl = document.getElementById("profileForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const statusEl = document.getElementById("statusMsg");
-
-    messageEl.addEventListener("input", () => {
-      const len = Array.from(messageEl.value.trim()).length;
-      counterEl.textContent = `${len} / ${MIN_LEN}～${MAX_LEN} 字`;
-      counterEl.className = "counter " + (len >= MIN_LEN && len <= MAX_LEN ? "valid" : (len > 0 ? "invalid" : ""));
-    });
-
-    photoEl.addEventListener("change", () => {
-      const file = photoEl.files[0];
-      if (!file) {
-        previewEl.style.display = "none";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        previewEl.src = e.target.result;
-        previewEl.style.display = "inline-block";
-      };
-      reader.readAsDataURL(file);
-    });
-
-    audioEl.addEventListener("change", () => {
-      const file = audioEl.files[0];
-      audioNameEl.textContent = file ? `已選擇：${file.name}` : "";
-    });
-
-    function processImage(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("讀取照片失敗"));
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("照片格式不正確"));
-          img.onload = () => {
-            const maxDim = 2000;
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              if (width > height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-            const outType = file.type === "image/png" ? "image/png" : "image/jpeg";
-            const dataUrl = canvas.toDataURL(outType, 0.9);
-            resolve({
-              base64: dataUrl.split(",")[1],
-              mimeType: outType
-            });
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
+    // 語音錄音檔（選填）
+    let audioBytes = null;
+    let audioMime = "";
+    if (data.audio && data.audio.base64) {
+      audioMime = String(data.audio.mimeType || "").split(";")[0].trim().toLowerCase();
+      if (!AUDIO_EXT[audioMime]) return json_({ ok: false, error: "語音檔格式不支援，請使用 MP3、M4A、WAV 等格式" });
+      audioBytes = Utilities.base64Decode(data.audio.base64);
+      if (audioBytes.length > MAX_AUDIO_BYTES) return json_({ ok: false, error: "語音檔超過 15 MB" });
     }
 
-    function readFileAsBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("讀取語音檔失敗"));
-        reader.onload = (e) => {
-          resolve({
-            base64: e.target.result.split(",")[1],
-            mimeType: file.type || "audio/mp4"
-          });
-        };
-        reader.readAsDataURL(file);
-      });
+    const now = new Date();
+    const stamp = Utilities.formatDate(now, "Asia/Taipei", "yyyyMMdd_HHmmss");
+    const ext = mimeType === "image/png" ? "png" : (mimeType === "image/webp" ? "webp" : "jpg");
+    const fileName = safeName_(name) + "_" + safeName_(title) + "_" + stamp + "." + ext;
+
+    lock.waitLock(20000);
+
+    const folder = DriveApp.getFolderById(TARGET_FOLDER_ID);
+    const file = folder.createFile(Utilities.newBlob(bytes, mimeType, fileName));
+    file.setDescription(
+      "姓名：" + name + "\n職稱：" + title + "\n想說的話：" + message
+    );
+
+    const sheet = getSheet_(folder);
+    let audioName = "";
+    let audioUrl = "";
+    if (audioBytes) {
+      audioName = safeName_(name) + "_" + safeName_(title) + "_" + stamp + "_語音." + AUDIO_EXT[audioMime];
+      const audioFile = folder.createFile(Utilities.newBlob(audioBytes, audioMime, audioName));
+      audioFile.setDescription("姓名：" + name + "（想說的話語音）");
+      audioUrl = audioFile.getUrl();
     }
+    sheet.appendRow([
+      Utilities.formatDate(now, "Asia/Taipei", "yyyy/MM/dd HH:mm:ss"),
+      name, title, "", message, fileName, file.getUrl(), audioName, audioUrl
+    ]);
 
-    function showStatus(msg, type) {
-      statusEl.textContent = msg;
-      statusEl.className = "status " + type;
+    return json_({ ok: true });
+  } catch (err) {
+    console.error(err);
+    return json_({ ok: false, error: "伺服器處理失敗，請稍後再試" });
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
+  }
+}
+
+function getSheet_(folder) {
+  const props = PropertiesService.getScriptProperties();
+  let ss = null;
+  const savedId = props.getProperty("SHEET_ID");
+  if (savedId) {
+    try { ss = SpreadsheetApp.openById(savedId); } catch (_) { ss = null; }
+  }
+  if (!ss) {
+    const existing = folder.getFilesByName(SHEET_NAME);
+    if (existing.hasNext()) {
+      ss = SpreadsheetApp.open(existing.next());
+    } else {
+      ss = SpreadsheetApp.create(SHEET_NAME);
+      DriveApp.getFileById(ss.getId()).moveTo(folder);
     }
+    props.setProperty("SHEET_ID", ss.getId());
+  }
+  const sheet = ss.getSheets()[0];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
+  }
+  return sheet;
+}
 
-    formEl.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      statusEl.className = "status";
+/** 第一次部署前，在編輯器執行這個函式一次以完成授權並建立試算表 */
+function setup() {
+  const folder = DriveApp.getFolderById(TARGET_FOLDER_ID);
+  const sheet = getSheet_(folder);
+  console.log("OK：資料夾「" + folder.getName() + "」，試算表：" + sheet.getParent().getUrl());
+}
 
-      const name = document.getElementById("name").value.trim();
-      const title = document.getElementById("title").value.trim();
-      const styleInput = document.querySelector('input[name="style"]:checked');
-      const style = styleInput ? styleInput.value : "";
-      const message = messageEl.value.trim();
-      const photoFile = photoEl.files[0];
-      const audioFile = audioEl.files[0];
-      const website = document.getElementById("website").value;
+function clean_(value, maxLen) {
+  return String(value || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, maxLen);
+}
 
-      if (!name) return showStatus("請填寫姓名", "error");
-      if (!title) return showStatus("請填寫職稱", "error");
-      if (!style) return showStatus("請選擇喜歡的風格", "error");
-      if (!photoFile) return showStatus("請上傳正面生活照或大頭照", "error");
+function safeName_(value) {
+  return String(value).replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 30) || "未命名";
+}
 
-      const msgLen = Array.from(message).length;
-      if (msgLen < MIN_LEN || msgLen > MAX_LEN) {
-        return showStatus(`「想說的話」字數需為 ${MIN_LEN}～${MAX_LEN} 字（目前 ${msgLen} 字）`, "error");
-      }
-
-      if (audioFile && audioFile.size > 15 * 1024 * 1024) {
-        return showStatus("語音檔案不可超過 15 MB", "error");
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "資料上傳中，請稍候...";
-
-      try {
-        const photoData = await processImage(photoFile);
-        const payload = {
-          website,
-          name,
-          title,
-          style,
-          message,
-          photo: photoData
-        };
-
-        if (audioFile) {
-          payload.audio = await readFileAsBase64(audioFile);
-        }
-
-        const res = await fetch(ENDPOINT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-
-        const result = await res.json();
-        if (result.ok) {
-          showStatus("送出成功！感謝你的填寫。", "success");
-          formEl.reset();
-          previewEl.style.display = "none";
-          audioNameEl.textContent = "";
-          counterEl.textContent = `0 / ${MIN_LEN}～${MAX_LEN} 字`;
-          counterEl.className = "counter";
-        } else {
-          showStatus(result.error || "送出失敗，請檢查欄位後再試", "error");
-        }
-      } catch (err) {
-        showStatus("連線發生錯誤，請確認網路後再試一次", "error");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "送出資料";
-      }
-    });
-  </script>
-</body>
-</html>
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
