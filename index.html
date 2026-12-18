@@ -196,7 +196,7 @@
       <div class="field">
         <label class="field-label" for="message">想說的話<span class="req">*</span></label>
         <textarea id="message" name="message" required></textarea>
-        <div id="charCounter" class="counter">0 / 200～250 字</div>
+        <div id="charCounter" class="counter">0 / 200～500 字</div>
       </div>
 
       <div class="field">
@@ -217,7 +217,7 @@
   <script>
     const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbxifnU6T9u5I9vRsfcZlOs090gqMpxs4X9ijA3UhvzYWFkSETXaptE5wopfwRqth2cbyQ/exec";
     const MIN_LEN = 200;
-    const MAX_LEN = 250;
+    const MAX_LEN = 500;
 
     const messageEl = document.getElementById("message");
     const counterEl = document.getElementById("charCounter");
